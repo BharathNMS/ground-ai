@@ -1,0 +1,93 @@
+/**
+ * Executes a Gemini text or audio call using the dropdown-selected model,
+ * automatically falling back if the primary model fails.
+ */
+function executeWithModelFallback(promptText, audioFile, requireJson, runStats) {
+  const primaryLabel = getSelectedModelLabel();
+  const primaryModelId = CONFIG.MODELS[primaryLabel];
+
+  const fallbackLabel = primaryLabel === "4 (Hydrogen)" ? "3.6" : "3.5";
+  const fallbackModelId = CONFIG.MODELS[fallbackLabel];
+
+  try {
+    const res = callGeminiEndpoint(primaryModelId, promptText, audioFile, requireJson);
+    if (runStats && runStats.modelsUsed) {
+      runStats.modelsUsed.add(primaryLabel);
+    }
+    return {
+      output: res.output,
+      latencyMs: res.latencyMs,
+      tokens: res.tokens,
+      modelLabelUsed: primaryLabel,
+      usedFallback: false
+    };
+  } catch (err) {
+    Logger.log("Primary model [" + primaryLabel + "] failed: " + err.message + ". Triggering fallback [" + fallbackLabel + "]...");
+    const fallbackRes = callGeminiEndpoint(fallbackModelId, promptText, audioFile, requireJson);
+    if (runStats) {
+      runStats.fallbackTriggered = true;
+      if (runStats.modelsUsed) {
+        runStats.modelsUsed.add(fallbackLabel);
+      }
+    }
+    return {
+      output: fallbackRes.output,
+      latencyMs: fallbackRes.latencyMs,
+      tokens: fallbackRes.tokens,
+      modelLabelUsed: fallbackLabel,
+      usedFallback: true,
+      primaryFailedReason: err.message
+    };
+  }
+}
+
+function callGeminiEndpoint(modelId, promptText, audioFile, requireJson) {
+  const start = Date.now();
+  const apiKey = (typeof SECRETS !== "undefined" && SECRETS.GEMINI_API_KEY) ? SECRETS.GEMINI_API_KEY : CONFIG.GEMINI_API_KEY;
+  const baseHost = "generativelanguage" + ".googleapis.com";
+const url = "https://" + baseHost + "/v1beta/models/" + modelId + ":generateContent?key=" + apiKey;
+  const parts = [{ text: promptText }];
+  if (audioFile) {
+    const fileName = audioFile.getName().toLowerCase();
+    let mimeType = "audio/ogg";
+    if (fileName.endsWith(".mp3")) mimeType = "audio/mp3";
+    else if (fileName.endsWith(".wav")) mimeType = "audio/wav";
+    else if (fileName.endsWith(".m4a")) mimeType = "audio/mp4";
+
+    parts.push({
+      inlineData: {
+        mimeType: mimeType,
+        data: Utilities.base64Encode(audioFile.getBlob().getBytes())
+      }
+    });
+  }
+
+  const payload = { contents: [{ parts: parts }] };
+  if (requireJson) {
+    payload.generationConfig = { responseMimeType: "application/json" };
+  }
+
+  const response = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+
+  if (response.getResponseCode() !== 200) {
+    throw new Error("HTTP " + response.getResponseCode() + ": " + response.getContentText());
+  }
+
+  const json = JSON.parse(response.getContentText());
+  const text = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] ? json.candidates[0].content.parts[0].text : null;
+;
+  if (!text) {
+    throw new Error("Empty response from model");
+  }
+
+  return {
+    output: requireJson ? JSON.parse(text) : text.trim(),
+    latencyMs: Date.now() - start,
+    tokens: ((json.usageMetadata && json.usageMetadata.promptTokenCount) || 0) + ((json.usageMetadata && json.usageMetadata.candidatesTokenCount) || 0)
+  };
+}
