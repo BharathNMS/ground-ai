@@ -1,0 +1,16 @@
+run,both_voice_rows,written_topics,summary_present,worksheet_accuracy,both_priority_ids,export_status
+M1R1,1,1,1,2,1,substantive
+M1R2,1,1,1,2,1,placeholder
+M1R3,1,1,1,2,0,substantive
+M1R4,1,1,1,2,0,substantive
+M1R5,1,1,1,3,0,placeholder
+M2R1,1,1,1,3,1,substantive
+M2R2,1,1,1,2,0,substantive
+M2R3,1,1,1,3,1,blank
+M2R4,0,0,0,,0,blank
+M2R5,1,1,1,0,1,blank
+M3R1,0,0,0,,0,placeholder
+M3R2,1,0,0,,0,blank
+M3R3,1,0,0,,0,blank
+M3R4,0,0,0,,0,reported empty
+M3R5,0,0,0,,0,reported empty

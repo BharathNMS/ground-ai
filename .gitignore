@@ -1,0 +1,8 @@
+.env*
+__pycache__/
+.venv/
+private/
+upload/
+*.m4a
+*.xlsx
+*.docx
