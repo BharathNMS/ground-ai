@@ -1,11 +1,19 @@
 // ==========================================
-// 1. CONFIGURATION — FILL IN YOUR IDS & KEY
+// 1. CONFIGURATION — use Project Settings > Script Properties
 // ==========================================
+// Do not put API keys or folder IDs in this file.
+function groundAiSetting_(name, optional) {
+  const value = (PropertiesService.getScriptProperties().getProperty(name) || "").trim();
+  if (!value && !optional) {
+    throw new Error("Set " + name + " under Project Settings > Script Properties.");
+  }
+  return value;
+}
+
 const CONFIG = {
-  QUANT_FOLDER_ID: "",
-  NOTES_FOLDER_ID: "",
-  REPORT_FOLDER_ID: "",
-  GEMINI_API_KEY: ""
+  get QUANT_FOLDER_ID() { return groundAiSetting_("QUANT_FOLDER_ID"); },
+  get NOTES_FOLDER_ID() { return groundAiSetting_("NOTES_FOLDER_ID"); },
+  get REPORT_FOLDER_ID() { return groundAiSetting_("REPORT_FOLDER_ID"); },
 };
 // ==========================================
 // 1B. CUSTOM SHEET MENU — PASTE RIGHT HERE!
@@ -60,6 +68,7 @@ function resetDemoToZero() {
 // 2. MAIN ORCHESTRATOR — WITH TOAST ALERTS
 // ==========================================
 function runNgoReportAndGroundTruth() {
+  groundAiSetting_("GEMINI_API_KEY");
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.toast("Merging logs, running diagnostics & forecasting risks...", "Ground AI Started", 8);
 
@@ -444,6 +453,7 @@ function safeParseJson(rawText, fallbackValue) {
 }
 
 function callGeminiWithRetry(promptText, expectJson, fallbackValue) {
+  const activeApiKey = groundAiSetting_("GEMINI_API_KEY");
   const modelsToTry = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.6-flash"];
   const host = ["generativelanguage", "googleapis", "com"].join(".");
   const payload = {
@@ -458,11 +468,11 @@ function callGeminiWithRetry(promptText, expectJson, fallbackValue) {
       host +
       "/v1beta/models/" +
       modelName +
-      ":generateContent?key=" +
-      encodeURIComponent(CONFIG.GEMINI_API_KEY.trim());
+      ":generateContent";
 
     const response = UrlFetchApp.fetch(url, {
       method: "post",
+      headers: { "x-goog-api-key": activeApiKey },
       contentType: "application/json",
       payload: JSON.stringify(payload),
       muteHttpExceptions: true
@@ -484,7 +494,7 @@ function callGeminiWithRetry(promptText, expectJson, fallbackValue) {
       Logger.log(modelName + " busy (" + code + "), switching to backup model...");
       Utilities.sleep(1500 + Math.floor(Math.random() * 1000));
     } else {
-      throw new Error("Gemini API Error (" + code + "): " + text.slice(0, 300));
+      throw new Error("Gemini API error (" + code + ")");
     }
   }
 

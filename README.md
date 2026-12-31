@@ -77,6 +77,10 @@ The simulation provides a comparison only. There was no timed human trial. Five 
 
 Resolve duplicate records before aggregation. Validate farmer IDs against the register and flag uncertain matches. Give each candidate the same corrected register and frozen summary. Compare evidence for recommendations with model names hidden and risk labels removed from the prompt. Trace each call and compare a two-model workflow with a single-model workflow on new cases.
 
+## Apps Script setup
+
+[Configure the key and Drive folders in Script Properties](CONFIGURATION.md) before running the application. The audit scripts run offline.
+
 ## Reproduce the analysis
 
 Run `python3 verify.py` with Python 3.10 or later. It uses the bundled CSVs and standard library, checks totals and prints the evidence counts. The public tables support recalculation of these descriptive results. They cannot replay the underlying Gemini calls.
