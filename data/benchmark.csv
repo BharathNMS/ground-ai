@@ -1,0 +1,4 @@
+model,selected,attempts,stage,entry,latency_band,safety,relevance,accuracy,index_100,summaries,briefs,both_ids,brief_and_both_ids
+M1,Gemini 3.5 Flash-lite,5,76.0,86.7,90.0,100.0,50.0,73.3,79.3,5,3,2,1
+M2,Gemini 3.6 Flash,5,76.0,73.3,50.0,100.0,40.0,60.0,66.6,4,2,3,1
+M3,Gemini 4 Hydrogen,5,28.0,33.3,0.0,100.0,0.0,0.0,26.9,0,0,0,0
