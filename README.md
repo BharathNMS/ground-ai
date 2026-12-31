@@ -40,10 +40,11 @@ Last-mile development and Monitoring & Evaluation (M&E) programs break down at t
 
 ---
 
-### Quick Setup (Zero-Secret Architecture)
-1. **Configure Folders:** Add your Google Drive folder IDs (`QUANT`, `NOTES`, `REPORT`, `VOICE_INBOX`, `VOICE_ARCHIVE`) to `CONFIG` in `Code.gs` (keep `GEMINI_API_KEY: ""` empty).
-2. **Isolate API Key Locally:** Create a local `Secrets.gs` file inside Apps Script (`const SECRETS = { GEMINI_API_KEY: "YOUR_KEY" };`)—**never upload `Secrets.gs` to GitHub**.
-3. **Run from Google Sheets:** Reload your spreadsheet, pick your model under **Ground AI > Select Model**, and click **Run Ground AI**.
+### Quick setup
+
+1. Follow [configuration](CONFIGURATION.md) to add the Gemini key and Drive folder IDs in Apps Script project settings.
+2. Use the voice version in `Code.gs` with `modelrouting`.
+3. Reload your spreadsheet, pick a model under **Ground AI > Select Model** and click **Run Ground AI**.
 
 ---
 

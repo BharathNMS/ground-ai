@@ -43,9 +43,9 @@ function executeWithModelFallback(promptText, audioFile, requireJson, runStats) 
 
 function callGeminiEndpoint(modelId, promptText, audioFile, requireJson) {
   const start = Date.now();
-  const apiKey = (typeof SECRETS !== "undefined" && SECRETS.GEMINI_API_KEY) ? SECRETS.GEMINI_API_KEY : CONFIG.GEMINI_API_KEY;
+  const activeApiKey = groundAiSetting_("GEMINI_API_KEY");
   const baseHost = "generativelanguage" + ".googleapis.com";
-const url = "https://" + baseHost + "/v1beta/models/" + modelId + ":generateContent?key=" + apiKey;
+  const url = "https://" + baseHost + "/v1beta/models/" + modelId + ":generateContent";
   const parts = [{ text: promptText }];
   if (audioFile) {
     const fileName = audioFile.getName().toLowerCase();
@@ -69,13 +69,14 @@ const url = "https://" + baseHost + "/v1beta/models/" + modelId + ":generateCont
 
   const response = UrlFetchApp.fetch(url, {
     method: "post",
+    headers: { "x-goog-api-key": activeApiKey },
     contentType: "application/json",
     payload: JSON.stringify(payload),
     muteHttpExceptions: true
   });
 
   if (response.getResponseCode() !== 200) {
-    throw new Error("HTTP " + response.getResponseCode() + ": " + response.getContentText());
+    throw new Error("HTTP " + response.getResponseCode());
   }
 
   const json = JSON.parse(response.getContentText());

@@ -1,0 +1,17 @@
+.env*
+__pycache__/
+.venv/
+private/
+upload/
+*.m4a
+*.xlsx
+*.docx
+
+# Local credentials and Apps Script project settings
+[Ss]ecrets.gs
+[Ss]ecrets.js
+.clasp.json
+.clasprc.json
+*.pem
+credentials*.json
+service-account*.json

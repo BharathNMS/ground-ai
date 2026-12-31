@@ -1,13 +1,21 @@
 // ==========================================
-// 1. CONFIGURATION — FILL IN YOUR IDS & KEY
+// 1. CONFIGURATION — use Project Settings > Script Properties
 // ==========================================
+// Do not put API keys or folder IDs in this file.
+function groundAiSetting_(name, optional) {
+  const value = (PropertiesService.getScriptProperties().getProperty(name) || "").trim();
+  if (!value && !optional) {
+    throw new Error("Set " + name + " under Project Settings > Script Properties.");
+  }
+  return value;
+}
+
 const CONFIG = {
-  QUANT_FOLDER_ID: "",
-  NOTES_FOLDER_ID: "",
-  REPORT_FOLDER_ID: "",
-  VOICE_INBOX_FOLDER_ID: "",
-  VOICE_ARCHIVE_FOLDER_ID: "",
-  GEMINI_API_KEY: "",
+  get QUANT_FOLDER_ID() { return groundAiSetting_("QUANT_FOLDER_ID"); },
+  get NOTES_FOLDER_ID() { return groundAiSetting_("NOTES_FOLDER_ID"); },
+  get REPORT_FOLDER_ID() { return groundAiSetting_("REPORT_FOLDER_ID"); },
+  get VOICE_INBOX_FOLDER_ID() { return groundAiSetting_("VOICE_INBOX_FOLDER_ID", true); },
+  get VOICE_ARCHIVE_FOLDER_ID() { return groundAiSetting_("VOICE_ARCHIVE_FOLDER_ID", true); },
   MODELS: {
     "3.5": "gemini-3.5-flash-lite",
     "3.6": "gemini-3.6-flash",
@@ -106,6 +114,7 @@ function resetDemoToZero() {
 // 2. MAIN ORCHESTRATOR — WITH VOICE INGESTION & MODEL TOAST
 // ==========================================
 function runNgoReportAndGroundTruth() {
+  groundAiSetting_("GEMINI_API_KEY");
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const selectedModel = getSelectedModelLabel();
   const runStats = {
@@ -599,9 +608,7 @@ function callGeminiWithRetry(promptText, expectJson, fallbackValue, runStats) {
     .concat(modelCatalog.filter(function(m) { return m.id !== primaryModel; }));
 
   const host = ["generativelanguage", "googleapis", "com"].join(".");
-  const activeApiKey = (typeof SECRETS !== "undefined" && SECRETS.GEMINI_API_KEY)
-    ? SECRETS.GEMINI_API_KEY
-    : CONFIG.GEMINI_API_KEY;
+  const activeApiKey = groundAiSetting_("GEMINI_API_KEY");
 
   const payload = {
     contents: [{ parts: [{ text: String(promptText) }] }],
@@ -615,11 +622,11 @@ function callGeminiWithRetry(promptText, expectJson, fallbackValue, runStats) {
       host +
       "/v1beta/models/" +
       currentModel.id +
-      ":generateContent?key=" +
-      encodeURIComponent(activeApiKey);
+      ":generateContent";
 
     const response = UrlFetchApp.fetch(url, {
       method: "post",
+      headers: { "x-goog-api-key": activeApiKey },
       contentType: "application/json",
       payload: JSON.stringify(payload),
       muteHttpExceptions: true
@@ -650,7 +657,7 @@ function callGeminiWithRetry(promptText, expectJson, fallbackValue, runStats) {
       if (runStats) runStats.fallbackTriggered = true;
       Utilities.sleep(1200 + Math.floor(Math.random() * 800));
     } else {
-      throw new Error("Gemini API Error (" + code + "): " + text.slice(0, 300));
+      throw new Error("Gemini API error (" + code + ")");
     }
   }
 
