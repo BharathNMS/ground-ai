@@ -14,7 +14,7 @@ The evaluator reviewed intermediate worksheets and available exports for visible
 
 ## Implementation and attribution
 
-The operator confirmed the same Apps Script throughout TC-02. The uploaded implementation matches the logic of Code.gs in the voice branch at revision `1d41521f5b8c915f484a9f36442bf44ae1f6f15770c8b5807bd3ceb70e7d3b97` after allowing for folder configuration, a comment header and whitespace. The comparison covers that file. The exercise did not verify the deployed runtime or the external voice helper. The evaluation package contains no private configuration.
+The operator confirmed the same Apps Script throughout TC-02. The uploaded implementation matches the logic of Code.gs in the sanitized voice history at revision `d129a5645c60270fcba782e96a646321e1e55ecdbab3186d18749e137e40c16a` after allowing for folder configuration, a comment header and whitespace. The comparison covers that file. The exercise did not verify the deployed runtime or the external voice helper. The evaluation package contains no private configuration.
 
 The ingestion routine keeps the first occurrence of each ID. This discarded the B03 correction before the dashboard counted active status and receipts. The text calls for note extraction, executive synthesis and export omit the runStats argument. A fallback can escape the summary log. The final prompt also fixes the risk categories. The comparison concerns starting configurations only.
 
